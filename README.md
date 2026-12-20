@@ -59,7 +59,7 @@ At the end you get a **Trajectory X-Ray** comparing an ordinary AI chat with the
 
 Created by **Yaroslav Dolgov**, management practitioner and creator of the [Discernment](https://yaroslav-dolgov.ru/method) methodology.
 
-- **[YAMIR](https://yaroslav-dolgov.ru/systems/yamir)** — personal physiological and home-environment tracking built around `HonestGap` (`missing != 0`).
+- **[YAMIR](https://github.com/sunriseinspb/yamir)** ([live demo](https://sunriseinspb.github.io/yamir/) · [overview](https://yaroslav-dolgov.ru/systems/yamir)) — local-first dashboard for Apple Health, wearables, and bedroom CO₂ built around `HonestGap` (`missing != 0`).
 - **[Alma](https://yaroslav-dolgov.ru/systems/alma)** — personal memory environment separating dated impressions from verified facts (`EpistemicClaim`).
 - **[Manifesto (EN): "Before the Prompt"](MANIFESTO.md)** · **[Russian web edition](https://yaroslav-dolgov.ru/article/do-prompta-chya-sleduyushchaya-replika)**
 - **[Article: "I'm still thinking, and AI already agrees"](https://yaroslav-dolgov.ru/article/kak-rukovodit-ii-agentom)** (Russian) — origin case from management and autonomous delegation.
