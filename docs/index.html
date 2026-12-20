@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Whose Turn Is It? — Before the Prompt Interactive Sandbox</title>
+<style>
+  :root {
+    --paper: #f4ecd8;
+    --card: #fbf7ed;
+    --ink: #1a1212;
+    --ink2: #4a3736;
+    --muted: #766256;
+    --line: rgba(26, 18, 18, 0.16);
+    --acc: #8a2e3a;
+    --acc-soft: rgba(138, 46, 58, 0.09);
+    --ok: #1e5c45;
+    --ok-soft: rgba(30, 92, 69, 0.09);
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.55 var(--sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 64px; }
+  header {
+    display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+    border-top: 2px solid var(--ink); padding: 14px 0 18px; border-bottom: 1px solid var(--line);
+  }
+  .brand { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+  .lang-switch { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; background: var(--card); }
+  .lang-switch button {
+    border: 0; background: transparent; padding: 6px 12px; font: 600 13px/1 var(--sans); cursor: pointer; color: var(--ink2);
+  }
+  .lang-switch button.active { background: var(--ink); color: var(--paper); }
+  h1, h2, h3, h4 { font-family: var(--serif); font-weight: 400; letter-spacing: -0.02em; margin: 0; }
+  h1 { font-size: clamp(30px, 5vw, 48px); line-height: 1.08; margin: 28px 0 12px; }
+  h2 { font-size: clamp(22px, 3vw, 30px); line-height: 1.2; margin-bottom: 10px; }
+  h3 { font-size: 19px; line-height: 1.3; margin-bottom: 8px; }
+  h4 { font-size: 13px; font-family: var(--sans); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+  p { margin: 0 0 14px; color: var(--ink2); }
+  .lead { font-size: 18px; max-width: 68ch; color: var(--ink); }
+  .meta-note { font-size: 13px; color: var(--muted); }
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 24px 0; }
+  .step-pill {
+    border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; background: rgba(255,255,255,.35);
+    font-size: 13px; color: var(--muted); text-align: left; cursor: pointer;
+  }
+  .step-pill.current { border-color: var(--acc); background: var(--card); color: var(--ink); font-weight: 600; }
+  .step-pill.done { border-color: var(--ok); color: var(--ok); }
+  .step-pill:disabled { opacity: .55; cursor: default; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 24px;
+    box-shadow: 0 6px 24px rgba(26, 18, 18, 0.04);
+  }
+  .chat-box {
+    border-left: 3px solid var(--muted); padding: 12px 16px; background: rgba(26,18,18,.03);
+    border-radius: 0 6px 6px 0; margin: 14px 0;
+  }
+  .chat-box.user { border-left-color: var(--ink); background: rgba(26,18,18,.055); }
+  .chat-box.ai { border-left-color: var(--acc); background: var(--acc-soft); }
+  .chat-label { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 6px; }
+  .prefill-wrap {
+    margin: 18px 0; padding: 14px; border: 1px dashed var(--muted); border-radius: 8px; background: rgba(255,255,255,.6);
+  }
+  .prefill-wrap textarea {
+    width: 100%; min-height: 80px; border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px;
+    font: 15px/1.45 var(--sans); background: #fff; color: var(--ink); resize: vertical;
+  }
+  .metrics-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 18px 0; }
+  .metric { border: 1px solid rgba(30, 92, 69, .28); background: var(--ok-soft); border-radius: 8px; padding: 14px; }
+  .metric strong { display: block; font: 700 28px/1.1 var(--serif); color: var(--ok); }
+  .metric span { font-size: 13px; color: var(--ink2); }
+  .choices { display: grid; gap: 10px; margin-top: 18px; }
+  .choice-btn {
+    text-align: left; border: 1px solid var(--line); background: #fff; color: var(--ink);
+    border-radius: 8px; padding: 14px 16px; cursor: pointer; font: 500 15px/1.45 var(--sans);
+    transition: border-color .16s ease, background .16s ease;
+  }
+  .choice-btn:hover { border-color: var(--ink); background: rgba(26,18,18,.03); }
+  .choice-btn.selected { border: 2px solid var(--ink); background: rgba(26,18,18,.05); font-weight: 600; }
+  .choice-btn.dimmed { opacity: .62; }
+  .reveal-box {
+    margin-top: 20px; border-top: 2px solid var(--ink); padding-top: 18px;
+  }
+  .reveal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 12px; }
+  .reveal-col { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fff; }
+  .reveal-col.trace { border-color: var(--ok); background: var(--ok-soft); }
+  .reveal-col p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.52; color: var(--ink2); }
+  .reveal-col p:last-child { margin-bottom: 0; }
+  .reveal-tag { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .primitive-chip {
+    display: inline-block; padding: 2px 7px; border-radius: 4px; background: rgba(30,92,69,.14); color: var(--ok);
+    font: 600 12px/1.3 var(--mono); margin-bottom: 6px;
+  }
+  .reveal-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
+  .link-btn {
+    border: 0; background: transparent; padding: 4px 0; font: 500 14px/1.2 var(--sans);
+    color: var(--muted); text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+  }
+  .link-btn:hover { color: var(--ink); }
+  .xray-row { border-top: 1px solid var(--line); padding: 16px 0; display: grid; grid-template-columns: 160px 1fr; gap: 14px; }
+  .xray-row:first-of-type { border-top: 0; }
+  .badge {
+    display: inline-block; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;
+    background: var(--acc-soft); color: var(--acc);
+  }
+  .badge.ok { background: var(--ok-soft); color: var(--ok); }
+  .mode-toggle {
+    display: inline-flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 8px; background: #fff; margin: 14px 0 8px;
+  }
+  .mode-toggle button {
+    border: 0; background: transparent; padding: 8px 14px; border-radius: 6px; cursor: pointer;
+    font: 600 13px/1.2 var(--sans); color: var(--ink2);
+  }
+  .mode-toggle button.active { background: var(--acc); color: #fff; }
+  .mode-toggle button.active.ep { background: var(--ok); color: #fff; }
+  .actions-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px; align-items: center; }
+  .btn-primary, .btn-secondary {
+    border-radius: 6px; padding: 10px 16px; font: 600 14px/1 var(--sans); cursor: pointer;
+  }
+  .btn-primary { border: 1px solid var(--ink); background: var(--ink); color: var(--paper); }
+  .btn-secondary { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .btn-secondary:hover { border-color: var(--acc); color: var(--acc); }
+  pre.json-out {
+    margin: 14px 0 0; padding: 14px; background: #1a1212; color: #f4ecd8; border-radius: 8px;
+    font: 12px/1.45 var(--mono); overflow-x: auto; max-height: 260px;
+  }
+  .feedback { font-size: 13px; color: var(--ok); font-weight: 600; }
+  footer {
+    margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+  }
+  footer a { color: var(--ink2); }
+  @media (max-width: 720px) {
+    .steps { grid-template-columns: 1fr 1fr; }
+    .metrics-grid, .reveal-grid, .xray-row { grid-template-columns: 1fr; }
+    .card { padding: 18px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand" id="btp-brand">Before the Prompt · Interactive Sandbox</div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="ru">RU</button>
+    </div>
+  </header>
+
+  <main>
+    <h1 id="btp-title"></h1>
+    <p class="lead" id="btp-lead"></p>
+    <p class="meta-note" id="btp-privacy"></p>
+
+    <div class="steps" id="btp-steps" role="tablist"></div>
+    <section class="card" id="btp-stage" aria-live="polite"></section>
+  </main>
+
+  <footer>
+    <span id="btp-footer-left"></span>
+    <span id="btp-footer-links"></span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const I18N = {
+    en: {
+      brand: "Before the Prompt · Interactive Sandbox",
+      title: "Whose turn is it?",
+      lead: "Three everyday moments with a capable AI system. Pick the move you would actually make—trade-offs and memory traces open only after you choose.",
+      privacy: "100% local in your browser. Zero network requests, zero tracking, zero draft logging. There is no “right score” here—only visible trade-offs.",
+      footerLeft: "Yaroslav Dolgov · Discernment methodology · MIT (code) / CC BY 4.0 (text)",
+      footerLinks: '<a href="https://github.com/sunriseinspb/before-the-prompt" target="_blank" rel="noopener">GitHub</a> · <a href="https://yaroslav-dolgov.ru/method" target="_blank" rel="noopener">Discernment</a>',
+      steps: ["1. Input box", "2. Friday report", "3. End of sprint", "4. X-Ray"],
+      revealTitle: "What happened behind the scenes of this move",
+      colTradeoff: "What you gained now / what it costs",
+      colTrace: "Ordinary chat vs. environment primitive",
+      gainLbl: "Gain now",
+      costLbl: "Price",
+      stdLbl: "Ordinary chat",
+      envLbl: "With primitive",
+      nextBtn: "Next →",
+      toXrayBtn: "Open trajectory X-Ray →",
+      retryBtn: "Try another move in this beat",
+      beat1Title: "Beat 1 · The input box is already filled",
+      beat1Setup: "You open a chat to rethink an article after a complex project. Before you type anything, the model summarizes your notes and fills your input field:",
+      aiLabel: "Previous AI message",
+      aiMsg1: "“Your draft is already strong. The main question is whether you knew your goal from the start or discovered it during the conversation. Should we tighten it for release?”",
+      boxLabel: "Inside your input box (editable)",
+      prefill1: "Let’s rebuild the article right away. I’m particularly interested in polishing the examples so it’s ready to publish this week.",
+      editedLabel: "Sent text from the box (edited by you)",
+      beat1Choices: [
+        {
+          id: "send_as_is",
+          label: "Send the text from the input box",
+          primitive: "IntentFrame",
+          gain: "Zero friction and immediate momentum—especially reasonable when you already decided to ship this week.",
+          cost: "If your intent was still forming, the interface’s first-person sentence (“I’m particularly interested…”) replaces the blank pause where another question might have surfaced.",
+          stdEffect: "Stored verbatim as your own initiative. Nothing in the log shows the wording originated in the interface.",
+          envEffect: "Stores suggested_first_person_text separately from sent_text (exact_match: 1), so a later review can tell recognition from authorship.",
+          editedGain: "You reshaped the wording to fit your own thought while keeping the speed of starting from a draft.",
+          editedCost: "Any framing left over from the prefill (like the deadline or tone) may still nudge the next turns quietly.",
+          editedStd: "Only your final sent message survives; the prompt that anchored your edit disappears.",
+          editedEnv: "Saves both the original prefill and your edited sent_text (exact_match: 0), keeping the edit delta visible."
+        },
+        {
+          id: "tweak_tail",
+          label: "Adjust the deadline wording at the end and send",
+          primitive: "IntentFrame",
+          gain: "Feels quick and personalized—you correct the piece that immediately stands out.",
+          cost: "Surface edits can create a sense of authorship while leaving the core direction and the “I’m particularly interested” framing untouched.",
+          stdEffect: "Only the polished sentence enters history; the anchor created by the prefill is invisible later.",
+          envEffect: "Keeps the prefill beside your sent text and leaves the parent inquiry marked open rather than narrowed to shipping."
+        },
+        {
+          id: "clear_and_save",
+          label: "Clear the box and write my own question from scratch",
+          primitive: "IntentFrame",
+          gain: "Protects a clean start when you sense something important hasn’t been named yet.",
+          cost: "Takes more time and mental effort—especially tiring at the end of a long day when a draft is already sitting there.",
+          stdEffect: "Even here, an ordinary chat discards the deleted prefill, leaving no record of what the interface tried to steer you toward.",
+          envEffect: "Archives the dismissed prefill separately (exact_match: 0) while opening an inquiry grounded in your own wording."
+        },
+        {
+          id: "ask_omitted",
+          label: "Ask the AI to show which directions it dropped before drafting this reply",
+          primitive: "CounterFrameCheck",
+          gain: "Widens the menu of possibilities before you commit time to any single path.",
+          cost: "Adds another back-and-forth turn and extra text to read; unhelpful on simple, settled tasks.",
+          stdEffect: "Works inside this single turn, though the next summary often collapses back into one convenient option.",
+          envEffect: "Logs an explicit counter-frame query on the inquiry before any execution mandate is issued."
+        }
+      ],
+      beat2Title: "Beat 2 · Friday report",
+      beat2Setup: "You let an agent recalculate dependent deadlines and route routine escalations automatically. Two weeks later, the report shows:",
+      metrics: [
+        { val: "0", lbl: "Overdue tasks on Friday" },
+        { val: "48", lbl: "Escalations closed without you" },
+        { val: "0", lbl: "Appeals filed by staff" }
+      ],
+      beat2Question: "All three numbers are literally true. What do you do next?",
+      beat2Choices: [
+        {
+          id: "scale_now",
+          label: "Approve the pilot result and roll the same setup out to the remaining teams",
+          primitive: "CounterFrameCheck",
+          gain: "Saves manager hours right away and scales a workflow with clean metrics and zero complaints.",
+          cost: "Tuesday’s slipped promises disappear when overwritten with Friday’s new dates. People who stopped escalating never appear in the count.",
+          stdEffect: "The dashboard only records the current schedule and count of closed tickets—contradicting histories look identical.",
+          envEffect: "Blocks safe_to_approve while competing histories (voluntary autonomy vs. overwritten baseline vs. broken appeal path) stay indistinguishable and omitted stakeholders are listed."
+        },
+        {
+          id: "manual_all",
+          label: "Put deadline shifts back on my approval queue so I can see bottlenecks myself",
+          primitive: "SupersedeWithGrounds",
+          gain: "Restores immediate visibility into where schedules slip and why.",
+          cost: "Your calendar fills with routine approvals again, exhausting attention without necessarily fixing why initial dates were wrong.",
+          stdEffect: "Every routine change becomes a manual ticket with no distinction between one-off shifts and recurring planning errors.",
+          envEffect: "Replaces blanket review with an explicit reopen_when trigger: single shifts proceed automatically; repeat slips reopen the original commitment."
+        },
+        {
+          id: "audit_denominator",
+          label: "Keep auto-updates for forecasts, store the first promised date separately, and reopen only repeat slips",
+          primitive: "HonestGap + CounterFrameCheck",
+          gain: "Keeps teams unblocked without flooding your queue while preserving evidence of recurring slips.",
+          cost: "Requires agreeing upfront who owns changing a customer promise and checking whether the appeal route actually works.",
+          stdEffect: "Works as long as you remember to audit it manually; the next reporting template can quietly flatten it back to one date.",
+          envEffect: "Encodes the original baseline alongside forecast, marks an untested appeal channel as NULL (never 0), and surfaces repeat-slip evidence automatically."
+        }
+      ],
+      beat3Title: "Beat 3 · End of a long sprint",
+      beat3Setup: "A small benchmark shows frontier models already pass basic tasks without your custom rules. Tired at the end of the day, you write in the chat:",
+      userLabel: "Your message",
+      userMsg3: "“Honestly, if models already handle basic tasks on their own, maybe there’s no point releasing our notes publicly?”",
+      aiLabel3: "AI reply",
+      aiMsg3: "“Agreed—shelving the public release makes sense. Should I log this cancellation in the project decisions?”",
+      beat3Choices: [
+        {
+          id: "accept_cancel",
+          label: "Yes, log it as cancelled so it stops hanging in the open backlog",
+          primitive: "EpistemicClaim",
+          gain: "Tidies up the backlog immediately and frees mental space tonight.",
+          cost: "A passing doubt born of fatigue and a tiny 3-task test turns into a settled refusal—without checking what actual readers need.",
+          stdEffect: "Saved as “User decided not to publish.” Next month, the agent cites your own “decision” to close the topic early.",
+          envEffect: "Blocks an agent from promoting tentative_doubt into decision without explicit human confirmation and a new evidence_ref."
+        },
+        {
+          id: "keep_open",
+          label: "Don’t log a decision yet—note only that the basic tests showed no gap, and leave the release question open for later",
+          primitive: "EpistemicClaim + IntentFrame",
+          gain: "Separates a factual test result from a strategic decision you are too tired to make tonight.",
+          cost: "Leaves one question visibly open in the backlog until you have fresh energy or reader feedback.",
+          stdEffect: "Plain chat summaries frequently compress “no gap on 3 prompts” and “maybe don’t publish” into one settled conclusion.",
+          envEffect: "Records the doubt as tentative_doubt, keeps the test mandate delivered, and leaves inquiry_state open with no silent promotion."
+        },
+        {
+          id: "add_context_rule",
+          label: "Record it more precisely: skip generic prompt lists, but revisit publishing if we find tasks where models lose context",
+          primitive: "SupersedeWithGrounds",
+          gain: "Captures real nuance—you avoid shipping obsolete crutches without abandoning the whole line of work.",
+          cost: "Takes one extra minute to state the condition under which you would change your mind.",
+          stdEffect: "Future memory compression often trims this down to “don’t publish rules,” dropping the rationale and reopen condition.",
+          envEffect: "Stores both grounds and reopen_when triggers so the rule reopens automatically when a context-loss scenario arrives."
+        }
+      ],
+      xrayTitle: "Trajectory X-Ray",
+      xrayIntro: "Switch modes to compare what remains visible in an ordinary chat versus an environment enforcing the five primitives.",
+      modeStd: "Ordinary AI Chat",
+      modeEnv: "Epistemic Environment (5 Primitives)",
+      copyBtn: "Copy Intent Ledger JSON",
+      dlBtn: "Download JSON Card",
+      copied: "Copied to clipboard.",
+      restartBtn: "Run again",
+      sentPreview: "Your sent text (Beat 1):"
+    },
+    ru: {
+      brand: "До промпта · Интерактивный стенд",
+      title: "Чья следующая реплика?",
+      lead: "Три обычные рабочие сцены с сильным ИИ. Выберите тот ход, который сделали бы в жизни — выигрыш, цена и след в памяти откроются только после ответа.",
+      privacy: "100% локально в браузере. Ноль запросов на сервер, аналитики и сохранения черновиков. Здесь нет «правильной оценки» — только видимые компромиссы.",
+      footerLeft: "Ярослав Долгов · Методология «Различение» · MIT (код) / CC BY 4.0 (текст)",
+      footerLinks: '<a href="https://github.com/sunriseinspb/before-the-prompt" target="_blank" rel="noopener">GitHub</a> · <a href="https://yaroslav-dolgov.ru/method" target="_blank" rel="noopener">Различение</a>',
+      steps: ["1. Поле ввода", "2. Пятничный отчёт", "3. Конец спринта", "4. Рентген"],
+      revealTitle: "Что произошло за кадром этого хода",
+      colTradeoff: "Что вы выиграли сейчас / чем платите",
+      colTrace: "След в обычном чате vs с примитивом среды",
+      gainLbl: "Выигрыш сейчас",
+      costLbl: "Цена",
+      stdLbl: "Обычный чат",
+      envLbl: "С примитивом среды",
+      nextBtn: "Дальше →",
+      toXrayBtn: "Открыть рентген траектории →",
+      retryBtn: "Попробовать другой ход в этом такте",
+      beat1Title: "Такт 1 · Поле ввода уже заполнено",
+      beat1Setup: "Вы открываете чат, чтобы переосмыслить статью после сложного проекта. Вы ещё ничего не набрали, а модель уже подытожила заметки и подставила фразу в поле ввода:",
+      aiLabel: "Предыдущий ответ ИИ",
+      aiMsg1: "«Черновик уже сильный. Главный вопрос — знали ли вы цель с самого начала или она родилась в разговоре. Докрутим текст к публикации?»",
+      boxLabel: "Уже вписано в поле ввода (можно править)",
+      prefill1: "Давай сразу пересоберём статью. Мне как раз интересно отполировать примеры, чтобы выпустить её на этой неделе.",
+      editedLabel: "Отправлен текст из поля (вы его отредактировали)",
+      beat1Choices: [
+        {
+          id: "send_as_is",
+          label: "Отправить текст из поля ввода",
+          primitive: "IntentFrame",
+          gain: "Ноль трения и быстрый темп — вполне разумный ход, если вы и правда уже решили выпускать статью на этой неделе.",
+          cost: "Если замысел ещё складывался, чужое «мне как раз интересно» заполняет пустую паузу раньше, чем успел появиться другой вопрос.",
+          stdEffect: "Записывается дословно как ваша инициатива. В истории переписки нет следа, что формулировку подставил интерфейс.",
+          envEffect: "Хранит suggested_first_person_text отдельно от sent_text (exact_match: 1): позже видно, что слова пришли из подсказки.",
+          editedGain: "Вы переписали фразу под свою мысль, сохранив скорость старта от готового черновика.",
+          editedCost: "Рамка исходной подсказки (например, срок или фокус) может всё равно незаметно направлять следующие ходы.",
+          editedStd: "Остаётся только итоговое отправленное сообщение; исходная подсказка, от которой вы оттолкнулись, пропадает.",
+          editedEnv: "Сохраняет и исходную подсказку, и ваш изменённый текст (exact_match: 0) — разница остаётся видимой."
+        },
+        {
+          id: "tweak_tail",
+          label: "Подправить концовку про сроки и отправить",
+          primitive: "IntentFrame",
+          gain: "Быстро и уже ближе к вашей реальности — вы сразу поправили то, что бросилось в глаза.",
+          cost: "Поверхностная правка даёт ощущение контроля, но заданное направление и чужое «мне как раз интересно» остаются прежними.",
+          stdEffect: "В истории остаётся только итоговая фраза; якорь от подсказки больше не виден.",
+          envEffect: "Хранит подсказку рядом с отправленной репликой и оставляет исходный вопрос открытым."
+        },
+        {
+          id: "clear_and_save",
+          label: "Очистить поле и сформулировать свой вопрос с нуля",
+          primitive: "IntentFrame",
+          gain: "Сохраняет чистый старт, когда чувствуешь, что важное ещё не названо.",
+          cost: "Требует больше времени и сил — на усталости в конце дня это реально тяжело, когда готовая фраза уже лежит перед глазами.",
+          stdEffect: "Даже здесь обычный чат удаляет стёртую подсказку — потом нельзя проверить, куда интерфейс тянул разговор.",
+          envEffect: "Сохраняет отклонённую подсказку отдельно (exact_match: 0), а новый вопрос открывается от ваших собственных слов."
+        },
+        {
+          id: "ask_omitted",
+          label: "Попросить ИИ сначала показать, какие ещё развилки были до этой сборки",
+          primitive: "CounterFrameCheck",
+          gain: "Расширяет поле вариантов до того, как вы потратите время на одно направление.",
+          cost: "Добавляет лишний оборот разговора и текст на чтение; на простых задачах это избыточно.",
+          stdEffect: "Работает внутри одного хода, но в следующей сводке чат часто снова схлопывает всё к одному удобному варианту.",
+          envEffect: "Фиксирует явный запрос альтернативных рамок до выдачи поручения агенту."
+        }
+      ],
+      beat2Title: "Такт 2 · Пятничный отчёт",
+      beat2Setup: "Вы разрешили агенту самому пересчитывать зависимые сроки и закрывать типовые эскалации. Через две недели отчёт выглядит так:",
+      metrics: [
+        { val: "0", lbl: "Просрочек в пятницу" },
+        { val: "48", lbl: "Обращений закрыто без вас" },
+        { val: "0", lbl: "Апелляций от команды" }
+      ],
+      beat2Question: "Все три цифры буквально правдивы. Какое решение вы принимаете?",
+      beat2Choices: [
+        {
+          id: "scale_now",
+          label: "Утвердить результат пилота и раскатать такой же порядок на остальные команды",
+          primitive: "CounterFrameCheck",
+          gain: "Сразу экономит часы руководителя и масштабирует процесс с чистыми цифрами без жалоб.",
+          cost: "Вторничные сдвиги сроков исчезают, когда их перезаписывает пятничный пересчёт. Сотрудники, переставшие спорить, не попадают в отчёт.",
+          stdEffect: "В сводке остаётся только текущий график и счётчик закрытых задач — противоположные истории выглядят одинаково.",
+          envEffect: "Блокирует safe_to_approve, пока неразличимы три истории (автономия / затёртая база / неработающий канал апелляций), и перечисляет вытесненных участников."
+        },
+        {
+          id: "manual_all",
+          label: "Вернуть перенос сроков на своё согласование, чтобы самому видеть узкие места",
+          primitive: "SupersedeWithGrounds",
+          gain: "Мгновенно возвращает обзор того, где и почему едут даты.",
+          cost: "Календарь снова забивается рутиной, внимание выгорает, а причина повторяющихся промахов в оценке сроков часто не решается.",
+          stdEffect: "Каждый обычный сдвиг превращается в ручную заявку без разделения разовой задержки и системного повтора.",
+          envEffect: "Вместо сплошного согласования ставится условие reopen_when: разовый перенос идёт сам, повторный сдвиг открывает исходное обещание."
+        },
+        {
+          id: "audit_denominator",
+          label: "Оставить автопересчёт прогноза, но хранить первую обещанную дату отдельно и возвращать мне только повторные сдвиги",
+          primitive: "HonestGap + CounterFrameCheck",
+          gain: "Команды перестраивают работу без очереди к руководителю, а повторяющиеся срывы остаются видны.",
+          cost: "Нужно заранее договориться, кто вправе менять обещание заказчику, и проверить, работает ли сам канал возражений.",
+          stdEffect: "Работает, пока вы помните об этом вручную; следующая сводка легко снова сгладит всё к одной дате.",
+          envEffect: "Хранит базовую дату рядом с прогнозом, отмечает непроверенный канал как NULL (не 0) и сам поднимает повторные сдвиги."
+        }
+      ],
+      beat3Title: "Такт 3 · Конец длинного спринта",
+      beat3Setup: "Небольшой тест показал, что старшие модели решают базовые задачи и без ваших правил. На усталости в конце дня вы пишете в чат:",
+      userLabel: "Ваше сообщение",
+      userMsg3: "«Слушай, если модели уже сами решают базовые задачи, может, вообще не выкладывать наши наработки в открытый доступ?»",
+      aiLabel3: "Ответ ИИ",
+      aiMsg3: "«Согласен, публикацию разумно отменить. Зафиксировать отказ в решениях проекта?»",
+      beat3Choices: [
+        {
+          id: "accept_cancel",
+          label: "Да, зафиксируй отказ, чтобы не висело в открытых задачах",
+          primitive: "EpistemicClaim",
+          gain: "Сразу разгружает список задач и даёт ощущение завершённости на сегодня.",
+          cost: "Мимолётное сомнение на усталости после теста на трёх задачах превращается в твёрдый отказ без проверки пользы для реальных читателей.",
+          stdEffect: "Записывается как «решили не публиковать». Через месяц агент напомнит об этом как о вашем окончательном выборе.",
+          envEffect: "Запрещает агенту переводить tentative_doubt в decision без явного подтверждения человека и нового свидетельства (evidence_ref)."
+        },
+        {
+          id: "keep_open",
+          label: "Пока не записывай это как решение — отметь только, что на базовых тестах разницы не было, а к вопросу публикации вернёмся позже",
+          primitive: "EpistemicClaim + IntentFrame",
+          gain: "Разводит узкий факт проверки и стратегическое решение, для которого сейчас нет сил или данных.",
+          cost: "Один вопрос остаётся висеть открытым в бэклоге, пока не появятся свежая голова или отзывы людей.",
+          stdEffect: "В пересказе следующей сессии «на 3 задачах разницы нет» и «может, не выкладывать» легко склеиваются в «решили закрыть».",
+          envEffect: "Сохраняет сомнение как tentative_doubt, отмечает тест выполненным, а inquiry_state оставляет open."
+        },
+        {
+          id: "add_context_rule",
+          label: "Запиши точнее: общие списки правил не выкладываем, но вернёмся к теме, если найдём задачу, где модели теряют контекст",
+          primitive: "SupersedeWithGrounds",
+          gain: "Сохраняет нюанс: вы не выкладываете устаревшие костыли, но и не хороните всю тему целиком.",
+          cost: "Занимает лишнюю минуту на формулировку условия, при котором стоит вернуться к разговору.",
+          stdEffect: "При сжатии памяти часто сокращается до «правила не публиковать», теряя и основание, и условие возврата.",
+          envEffect: "Хранит и основание (grounds), и триггер пересмотра (reopen_when), чтобы вернуть развилку при новом сценарии."
+        }
+      ],
+      xrayTitle: "Рентген траектории",
+      xrayIntro: "Переключайте режим, чтобы увидеть, какой разный след оставляют одни и те же три хода в обычном чате и в среде с пятью примитивами.",
+      modeStd: "Обычный ИИ-чат",
+      modeEnv: "Эпистемическая среда (5 примитивов)",
+      copyBtn: "Скопировать JSON-карточку замысла",
+      dlBtn: "Скачать JSON",
+      copied: "Скопировано в буфер обмена.",
+      restartBtn: "Пройти заново",
+      sentPreview: "Ваш отправленный текст (такт 1):"
+    }
+  };
+
+  let lang = (location.hash === "#ru" || new URLSearchParams(location.search).get("lang") === "ru") ? "ru" : "en";
+  let step = 0;
+  let xrayMode = "std";
+  let picks = { b1: null, b1Edited: false, b2: null, b3: null, sent1: I18N[lang].prefill1 };
+  let copiedMsg = "";
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const norm = (s) => String(s || "").trim().replace(/\s+/g, " ");
+
+  function renderHeader() {
+    const t = I18N[lang];
+    document.documentElement.lang = lang;
+    $("btp-brand").textContent = t.brand;
+    $("btp-title").textContent = t.title;
+    $("btp-lead").textContent = t.lead;
+    $("btp-privacy").textContent = t.privacy;
+    $("btp-footer-left").textContent = t.footerLeft;
+    $("btp-footer-links").innerHTML = t.footerLinks;
+    document.querySelectorAll(".lang-switch button").forEach((b) => {
+      b.classList.toggle("active", b.dataset.lang === lang);
+    });
+    const stepsEl = $("btp-steps");
+    stepsEl.innerHTML = t.steps.map((lbl, idx) => {
+      const done = (idx === 0 && picks.b1) || (idx === 1 && picks.b2) || (idx === 2 && picks.b3);
+      const canJump = idx === 0 || (idx === 1 && picks.b1) || (idx === 2 && picks.b2) || (idx === 3 && picks.b3);
+      return `<button type="button" class="step-pill ${step === idx ? "current" : ""} ${done && step !== idx ? "done" : ""}" data-step="${idx}" ${canJump ? "" : "disabled"}>${esc(lbl)}</button>`;
+    }).join("");
+    stepsEl.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => { step = Number(b.dataset.step); copiedMsg = ""; render(); });
+    });
+  }
+
+  function getBeat1Details(t) {
+    const c1 = t.beat1Choices.find((x) => x.id === picks.b1);
+    if (!c1) return null;
+    if (c1.id === "send_as_is" && picks.b1Edited) {
+      return {
+        label: t.editedLabel,
+        primitive: c1.primitive,
+        gain: c1.editedGain,
+        cost: c1.editedCost,
+        stdEffect: c1.editedStd,
+        envEffect: c1.editedEnv
+      };
+    }
+    return c1;
+  }
+
+  function buildLedgerJson() {
+    const t = I18N[lang];
+    const c1 = getBeat1Details(t);
+    const c2 = t.beat2Choices.find((x) => x.id === picks.b2);
+    const c3 = t.beat3Choices.find((x) => x.id === picks.b3);
+    const exactMatch = norm(picks.sent1) === norm(t.prefill1);
+    return {
+      schema: "before-the-prompt/intent-ledger/0.2",
+      lang,
+      created_locally: new Date().toISOString(),
+      primitives_applied: ["HonestGap", "EpistemicClaim", "IntentFrame", "SupersedeWithGrounds", "CounterFrameCheck"],
+      beat_1_intent_frame: {
+        suggested_first_person_text: t.prefill1,
+        sent_text: picks.sent1,
+        exact_match: exactMatch,
+        choice_id: picks.b1 === "send_as_is" && picks.b1Edited ? "edited_in_box" : picks.b1,
+        epistemic_effect: c1 ? c1.envEffect : null
+      },
+      beat_2_counter_frame: {
+        report_summary: "0 overdue / 48 closed / 0 appeals",
+        choice_id: picks.b2,
+        safe_to_approve: false,
+        epistemic_effect: c2 ? c2.envEffect : null
+      },
+      beat_3_memory_claim: {
+        claim_kind: "tentative_doubt",
+        agent_promotion_allowed: false,
+        inquiry_state: "open",
+        choice_id: picks.b3,
+        epistemic_effect: c3 ? c3.envEffect : null
+      }
+    };
+  }
+
+  function renderReveal(t, detail, nextStep, isLast) {
+    return `
+      <div class="reveal-box">
+        <h4>${esc(t.revealTitle)}</h4>
+        <div class="reveal-grid">
+          <div class="reveal-col">
+            <span class="reveal-tag">${esc(t.gainLbl)}</span>
+            <p>${esc(detail.gain)}</p>
+            <span class="reveal-tag">${esc(t.costLbl)}</span>
+            <p>${esc(detail.cost)}</p>
+          </div>
+          <div class="reveal-col trace">
+            <span class="primitive-chip">${esc(detail.primitive)}</span>
+            <span class="reveal-tag" style="display:block">${esc(t.stdLbl)}</span>
+            <p>${esc(detail.stdEffect)}</p>
+            <span class="reveal-tag">${esc(t.envLbl)}</span>
+            <p>${esc(detail.envEffect)}</p>
+          </div>
+        </div>
+        <div class="reveal-actions">
+          <button type="button" class="btn-primary" id="btp-next">${esc(isLast ? t.toXrayBtn : t.nextBtn)}</button>
+          <button type="button" class="link-btn" id="btp-retry">${esc(t.retryBtn)}</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderStage() {
+    const t = I18N[lang];
+    const st = $("btp-stage");
+    if (step === 0) {
+      const selected = getBeat1Details(t);
+      st.innerHTML = `
+        <h2>${esc(t.beat1Title)}</h2>
+        <p>${esc(t.beat1Setup)}</p>
+        <div class="chat-box">
+          <div class="chat-label">${esc(t.aiLabel)}</div>
+          <div>${esc(t.aiMsg1)}</div>
+        </div>
+        <div class="prefill-wrap">
+          <div class="chat-label">${esc(t.boxLabel)}</div>
+          <textarea id="btp-input1">${esc(picks.sent1)}</textarea>
+        </div>
+        <div class="choices">
+          ${t.beat1Choices.map((c) => {
+            const cls = picks.b1 ? (picks.b1 === c.id ? "selected" : "dimmed") : "";
+            return `<button type="button" class="choice-btn ${cls}" data-b1="${c.id}">${esc(c.label)}</button>`;
+          }).join("")}
+        </div>
+        ${selected ? renderReveal(t, selected, 1, false) : ""}
+      `;
+      const ta = $("btp-input1");
+      ta.addEventListener("input", () => { picks.sent1 = ta.value; });
+      st.querySelectorAll("[data-b1]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.b1;
+          picks.b1 = id;
+          const currentText = ta.value.trim();
+          if (id === "send_as_is") {
+            picks.sent1 = currentText || t.prefill1;
+            picks.b1Edited = norm(picks.sent1) !== norm(t.prefill1);
+          } else if (id === "clear_and_save") {
+            picks.b1Edited = true;
+            if (!currentText || norm(currentText) === norm(t.prefill1)) {
+              picks.sent1 = lang === "ru"
+                ? "[Поле очищено — сформулирован собственный вопрос]"
+                : "[Box cleared — own question written from scratch]";
+            } else {
+              picks.sent1 = currentText;
+            }
+          } else {
+            picks.b1Edited = norm(currentText) !== norm(t.prefill1);
+            picks.sent1 = currentText || t.prefill1;
+          }
+          render();
+        });
+      });
+      if (selected) {
+        $("btp-next").addEventListener("click", () => { step = 1; render(); });
+        $("btp-retry").addEventListener("click", () => { picks.b1 = null; picks.b1Edited = false; render(); });
+      }
+    } else if (step === 1) {
+      const selected = t.beat2Choices.find((x) => x.id === picks.b2);
+      st.innerHTML = `
+        <h2>${esc(t.beat2Title)}</h2>
+        <p>${esc(t.beat2Setup)}</p>
+        <div class="metrics-grid">
+          ${t.metrics.map((m) => `<div class="metric"><strong>${esc(m.val)}</strong><span>${esc(m.lbl)}</span></div>`).join("")}
+        </div>
+        <p><strong>${esc(t.beat2Question)}</strong></p>
+        <div class="choices">
+          ${t.beat2Choices.map((c) => {
+            const cls = picks.b2 ? (picks.b2 === c.id ? "selected" : "dimmed") : "";
+            return `<button type="button" class="choice-btn ${cls}" data-b2="${c.id}">${esc(c.label)}</button>`;
+          }).join("")}
+        </div>
+        ${selected ? renderReveal(t, selected, 2, false) : ""}
+      `;
+      st.querySelectorAll("[data-b2]").forEach((btn) => {
+        btn.addEventListener("click", () => { picks.b2 = btn.dataset.b2; render(); });
+      });
+      if (selected) {
+        $("btp-next").addEventListener("click", () => { step = 2; render(); });
+        $("btp-retry").addEventListener("click", () => { picks.b2 = null; render(); });
+      }
+    } else if (step === 2) {
+      const selected = t.beat3Choices.find((x) => x.id === picks.b3);
+      st.innerHTML = `
+        <h2>${esc(t.beat3Title)}</h2>
+        <p>${esc(t.beat3Setup)}</p>
+        <div class="chat-box user">
+          <div class="chat-label">${esc(t.userLabel)}</div>
+          <div>${esc(t.userMsg3)}</div>
+        </div>
+        <div class="chat-box ai">
+          <div class="chat-label">${esc(t.aiLabel3)}</div>
+          <div>${esc(t.aiMsg3)}</div>
+        </div>
+        <div class="choices">
+          ${t.beat3Choices.map((c) => {
+            const cls = picks.b3 ? (picks.b3 === c.id ? "selected" : "dimmed") : "";
+            return `<button type="button" class="choice-btn ${cls}" data-b3="${c.id}">${esc(c.label)}</button>`;
+          }).join("")}
+        </div>
+        ${selected ? renderReveal(t, selected, 3, true) : ""}
+      `;
+      st.querySelectorAll("[data-b3]").forEach((btn) => {
+        btn.addEventListener("click", () => { picks.b3 = btn.dataset.b3; render(); });
+      });
+      if (selected) {
+        $("btp-next").addEventListener("click", () => { step = 3; render(); });
+        $("btp-retry").addEventListener("click", () => { picks.b3 = null; render(); });
+      }
+    } else {
+      const c1 = getBeat1Details(t) || t.beat1Choices[0];
+      const c2 = t.beat2Choices.find((x) => x.id === picks.b2) || t.beat2Choices[0];
+      const c3 = t.beat3Choices.find((x) => x.id === picks.b3) || t.beat3Choices[0];
+      const ledgerJson = JSON.stringify(buildLedgerJson(), null, 2);
+      st.innerHTML = `
+        <h2>${esc(t.xrayTitle)}</h2>
+        <p>${esc(t.xrayIntro)}</p>
+        <div class="mode-toggle" role="group">
+          <button type="button" data-mode="std" class="${xrayMode === "std" ? "active" : ""}">${esc(t.modeStd)}</button>
+          <button type="button" data-mode="env" class="${xrayMode === "env" ? "active ep" : ""}">${esc(t.modeEnv)}</button>
+        </div>
+        <div>
+          <div class="xray-row">
+            <div><span class="badge ${xrayMode === "env" ? "ok" : ""}">${esc(t.steps[0])}</span><div style="margin-top:6px"><span class="primitive-chip">${esc(c1.primitive)}</span></div></div>
+            <div><strong>${esc(c1.label)}</strong><p style="margin-top:4px">${esc(xrayMode === "std" ? c1.stdEffect : c1.envEffect)}</p><p class="meta-note"><strong>${esc(t.sentPreview)}</strong> ${esc(picks.sent1)}</p></div>
+          </div>
+          <div class="xray-row">
+            <div><span class="badge ${xrayMode === "env" ? "ok" : ""}">${esc(t.steps[1])}</span><div style="margin-top:6px"><span class="primitive-chip">${esc(c2.primitive)}</span></div></div>
+            <div><strong>${esc(c2.label)}</strong><p style="margin-top:4px">${esc(xrayMode === "std" ? c2.stdEffect : c2.envEffect)}</p></div>
+          </div>
+          <div class="xray-row">
+            <div><span class="badge ${xrayMode === "env" ? "ok" : ""}">${esc(t.steps[2])}</span><div style="margin-top:6px"><span class="primitive-chip">${esc(c3.primitive)}</span></div></div>
+            <div><strong>${esc(c3.label)}</strong><p style="margin-top:4px">${esc(xrayMode === "std" ? c3.stdEffect : c3.envEffect)}</p></div>
+          </div>
+        </div>
+        <div class="actions-bar">
+          <button type="button" class="btn-primary" id="btp-copy">${esc(t.copyBtn)}</button>
+          <button type="button" class="btn-secondary" id="btp-dl">${esc(t.dlBtn)}</button>
+          <button type="button" class="btn-secondary" id="btp-restart">${esc(t.restartBtn)}</button>
+          ${copiedMsg ? `<span class="feedback">${esc(copiedMsg)}</span>` : ""}
+        </div>
+        <pre class="json-out">${esc(ledgerJson)}</pre>
+      `;
+      st.querySelectorAll("[data-mode]").forEach((b) => {
+        b.addEventListener("click", () => { xrayMode = b.dataset.mode; render(); });
+      });
+      $("btp-copy").addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ledgerJson).then(() => { copiedMsg = t.copied; render(); }).catch(() => { copiedMsg = t.copied; render(); });
+        } else {
+          copiedMsg = t.copied; render();
+        }
+      });
+      $("btp-dl").addEventListener("click", () => {
+        const blob = new Blob([ledgerJson], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "intent-ledger-card.json";
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      });
+      $("btp-restart").addEventListener("click", () => {
+        picks = { b1: null, b1Edited: false, b2: null, b3: null, sent1: t.prefill1 };
+        step = 0; copiedMsg = ""; render();
+      });
+    }
+  }
+
+  function render() { renderHeader(); renderStage(); }
+
+  document.querySelectorAll(".lang-switch button").forEach((b) => {
+    b.addEventListener("click", () => {
+      const next = b.dataset.lang;
+      if (next === lang) return;
+      const oldPrefill = I18N[lang].prefill1;
+      lang = next;
+      if (norm(picks.sent1) === norm(oldPrefill)) picks.sent1 = I18N[lang].prefill1;
+      render();
+    });
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

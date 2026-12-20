@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use these epistemic primitives or the interactive sandbox, please cite this work."
+title: "Before the Prompt: Five Epistemic Primitives for Non-Substituting AI Environments"
+type: software
+authors:
+  - family-names: Dolgov
+    given-names: Yaroslav
+    website: "https://yaroslav-dolgov.ru/"
+version: "0.1.0"
+date-released: "2026-12-20"
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/sunriseinspb/before-the-prompt"
+url: "https://sunriseinspb.github.io/before-the-prompt/"
+keywords:
+  - human agency
+  - goal formation
+  - epistemic environments
+  - AI agents
+  - discernment
+  - prompt prefilling
