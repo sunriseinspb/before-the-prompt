@@ -57,7 +57,7 @@ python3 -B -m epistemic_primitives.cli verify-invariants --db /tmp/epistemic_dem
 
 Автор — **Ярослав Долгов**, практик управления и создатель методологии [«Различение»](https://yaroslav-dolgov.ru/method).
 
-- **[ЯМИР](https://yaroslav-dolgov.ru/systems/yamir)** — личные наблюдения и измерения среды, построенные вокруг `HonestGap` (`missing != 0`).
+- **[ЯМИР](https://github.com/sunriseinspb/yamir)** ([живое демо](https://sunriseinspb.github.io/yamir/) · [обзор](https://yaroslav-dolgov.ru/systems/yamir)) — локальный дашборд сна, среды (CO₂) и когнитивной реакции на Python/SQLite, построенный вокруг `HonestGap` (`missing != 0`).
 - **[Альма](https://yaroslav-dolgov.ru/systems/alma)** — персональная среда памяти, разделяющая датированное впечатление и подтверждённый факт (`EpistemicClaim`).
 - **[Манифест «До промпта: чья следующая реплика?»](MANIFESTO.ru.md)** · **[на сайте yaroslav-dolgov.ru](https://yaroslav-dolgov.ru/article/do-prompta-chya-sleduyushchaya-replika)**
 - **[Статья «Я ещё думаю, а ИИ уже согласен»](https://yaroslav-dolgov.ru/article/kak-rukovodit-ii-agentom)** — живой управленческий разбор того, откуда выросли эти примитивы.
