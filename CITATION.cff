@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Dolgov
     given-names: Yaroslav
+    orcid: "https://orcid.org/0009-0001-0040-9717"
     website: "https://yaroslav-dolgov.ru/"
 version: "0.1.0"
 date-released: "2026-12-20"
