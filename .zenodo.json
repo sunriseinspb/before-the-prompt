@@ -1,0 +1,52 @@
+{
+  "title": "Before the Prompt: Five Epistemic Primitives and Interactive Sandbox for Non-Substituting AI Environments",
+  "upload_type": "software",
+  "description": "<p><strong>Before the Prompt</strong> addresses a shift that occurs one beat earlier than prompt execution: <em>first-person hijacking</em>, where an AI interface drafts the user's own interest or intent inside the input field before the human writes a word, and frontier models produce fluent drafts that trigger premature intent closure.</p><p>Motivated by a practitioner single-case observation (<code>N = 1</code>) — where a frontier model passed 16/16 closed checks without custom rules (42/48 across three models vs 41/48 with seven rules) yet reversed its position four times in a row in open-ended dialogue — this repository provides a minimal reference architecture of five structural invariants in pure Python 3.10+ standard library and SQLite WAL (zero dependencies, zero network calls):</p><ul><li><strong>HonestGap</strong> (<code>missing != 0</code>; abstention below minimum observations)</li><li><strong>EpistemicClaim</strong> (blocks silent promotion of impressions or tentative doubts into verified facts or decisions)</li><li><strong>IntentFrame</strong> (decouples delivered mandates from open inquiry; separates suggested first-person text from sent text)</li><li><strong>SupersedeWithGrounds</strong> (attaches rationale and explicit reopen triggers to every rule or preference)</li><li><strong>CounterFrameCheck</strong> (requires competing histories and omitted stakeholders on green summary frames)</li></ul><p>Also includes a zero-network bilingual (EN/RU) interactive sandbox implementing two-phase disclosure (no hints or jargon before choice). Status: conceptual prototype and reference architecture, not a validated psychometric instrument.</p>",
+  "creators": [
+    {
+      "name": "Dolgov, Yaroslav",
+      "affiliation": "Independent Researcher and Management Practitioner",
+      "orcid": "0009-0001-0040-9717"
+    }
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "version": "0.1.0",
+  "publication_date": "2026-12-23",
+  "keywords": [
+    "human agency",
+    "goal formation",
+    "epistemic environments",
+    "AI agents",
+    "discernment",
+    "first-person prefill",
+    "human-computer interaction"
+  ],
+  "notes": "Dual licensing: source code (epistemic_primitives/, tests/) is licensed under MIT; prose, documentation, and sandbox scenarios (README*.md, MANIFESTO*.md, docs/) are licensed under CC BY 4.0. Attribution: Yaroslav Dolgov (https://yaroslav-dolgov.ru/).",
+  "related_identifiers": [
+    {
+      "identifier": "https://sunriseinspb.github.io/before-the-prompt/",
+      "relation": "isDocumentedBy",
+      "resource_type": "other",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://yaroslav-dolgov.ru/before-the-prompt",
+      "relation": "isDocumentedBy",
+      "resource_type": "other",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://yaroslav-dolgov.ru/article/do-prompta-chya-sleduyushchaya-replika",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-article",
+      "scheme": "url"
+    },
+    {
+      "identifier": "https://github.com/sunriseinspb/yamir",
+      "relation": "references",
+      "resource_type": "software",
+      "scheme": "url"
+    }
+  ]
+}
