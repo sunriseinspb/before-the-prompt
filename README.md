@@ -2,6 +2,9 @@
 
 **Five epistemic primitives for AI environments that do not substitute the human author.**
 
+[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25569848.svg)](https://doi.org/10.5281/zenodo.25569848)
+[![Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25569862.svg)](https://doi.org/10.5281/zenodo.25569862)
+
 [По-русски](README.ru.md) · [Manifesto (EN)](MANIFESTO.md) · [Манифест (RU)](MANIFESTO.ru.md) · [Try the 3-minute interactive sandbox](https://sunriseinspb.github.io/before-the-prompt/) · [Architectural note](docs/argument.md) · [Offline HTML](docs/index.html)
 
 Most agent frameworks focus on execution: permissions, checklists, tool calls, and approving finished outputs. A quieter shift happens one beat earlier, **before the prompt**:
@@ -46,7 +49,7 @@ Pass `--json` to `inspect` for machine-readable output.
 
 ## Try the interactive sandbox
 
-Open **[docs/index.html](docs/index.html)** directly in any browser (or visit [GitHub Pages](https://sunriseinspb.github.io/before-the-prompt/) once enabled). It runs 100% locally in your browser with zero external requests and switches cleanly between English and Russian (`EN / RU`).
+Open **[docs/index.html](docs/index.html)** directly in any browser (or visit [GitHub Pages](https://sunriseinspb.github.io/before-the-prompt/)). It runs 100% locally in your browser with zero external requests and switches cleanly between English and Russian (`EN / RU`).
 
 Three beats, ~3 minutes:
 1. **First-person prefill** — an interface writes your own interest into the input box before you speak.
@@ -57,13 +60,19 @@ At the end you get a **Trajectory X-Ray** comparing an ordinary AI chat with the
 
 ## Related practice and live systems
 
-Created by **Yaroslav Dolgov**, management practitioner and creator of the [Discernment](https://yaroslav-dolgov.ru/method) methodology.
+Created by **Yaroslav Dolgov**, management practitioner and creator of the [Discernment](https://yaroslav-dolgov.ru/method) methodology ([ORCID `0009-0001-0040-9717`](https://orcid.org/0009-0001-0040-9717)).
 
+- **Zenodo software archive (`v0.1.0`):** [`10.5281/zenodo.25569848`](https://doi.org/10.5281/zenodo.25569848) ([GitHub release `v0.1.0`](https://github.com/sunriseinspb/before-the-prompt/releases/tag/v0.1.0))
+- **Zenodo preprint (position paper, 26-source bibliography):** [`10.5281/zenodo.25569862`](https://doi.org/10.5281/zenodo.25569862)
 - **[YAMIR](https://github.com/sunriseinspb/yamir)** ([live demo](https://sunriseinspb.github.io/yamir/) · [overview](https://yaroslav-dolgov.ru/systems/yamir)) — local-first dashboard for Apple Health, wearables, and bedroom CO₂ built around `HonestGap` (`missing != 0`).
 - **[Alma](https://yaroslav-dolgov.ru/systems/alma)** — personal memory environment separating dated impressions from verified facts (`EpistemicClaim`).
 - **[Manifesto (EN): "Before the Prompt"](MANIFESTO.md)** · **[Russian web edition](https://yaroslav-dolgov.ru/article/do-prompta-chya-sleduyushchaya-replika)**
 - **[Article: "I'm still thinking, and AI already agrees"](https://yaroslav-dolgov.ru/article/kak-rukovodit-ii-agentom)** (Russian) — origin case from management and autonomous delegation.
 - **[Book: "Tasks Are Clear. People Aren't."](https://yaroslav-dolgov.ru/books/zpln)** (Russian) — how premature execution and authority distort human thinking.
+
+## Citation
+
+Machine-readable citation metadata is available in [`CITATION.cff`](CITATION.cff) and [`.zenodo.json`](.zenodo.json). Please cite the software archive (`https://doi.org/10.5281/zenodo.25569848`) for the code and interactive sandbox, and the position paper preprint (`https://doi.org/10.5281/zenodo.25569862`) for the conceptual framework and bibliography.
 
 ## Status and honest limits
 
