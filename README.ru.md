@@ -2,6 +2,9 @@
 
 **Пять эпистемических примитивов для ИИ-среды, которая не подменяет автора замысла.**
 
+[![Software DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25569848.svg)](https://doi.org/10.5281/zenodo.25569848)
+[![Preprint DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25569862.svg)](https://doi.org/10.5281/zenodo.25569862)
+
 [English](README.md) · [Манифест (RU)](MANIFESTO.ru.md) · [Manifesto (EN)](MANIFESTO.md) · [Открыть интерактивный стенд](https://sunriseinspb.github.io/before-the-prompt/#ru) · [Архитектурная записка](docs/argument.ru.md) · [Офлайн HTML](docs/index.html)
 
 Почти все фреймворки для агентов заняты этапом исполнения: права доступа, чеклисты, вызов инструментов и кнопка подтверждения готового отчёта. Но главный сдвиг происходит на такт раньше — **до промпта**:
@@ -55,13 +58,24 @@ python3 -B -m epistemic_primitives.cli verify-invariants --db /tmp/epistemic_dem
 
 ## Связь с практикой и живыми системами
 
-Автор — **Ярослав Долгов**, практик управления и создатель методологии [«Различение»](https://yaroslav-dolgov.ru/method).
+Автор — **Ярослав Долгов**, практик управления и создатель методологии [«Различение»](https://yaroslav-dolgov.ru/method) ([ORCID `0009-0001-0040-9717`](https://orcid.org/0009-0001-0040-9717)).
 
+- **Архив кода на Zenodo (`v0.1.0`, Software DOI):** [`10.5281/zenodo.25569848`](https://doi.org/10.5281/zenodo.25569848) ([релиз GitHub `v0.1.0`](https://github.com/sunriseinspb/before-the-prompt/releases/tag/v0.1.0))
+- **Позиционная статья / препринт на Zenodo (Preprint DOI, EN, 26 источников):** [`10.5281/zenodo.25569862`](https://doi.org/10.5281/zenodo.25569862)
 - **[ЯМИР](https://github.com/sunriseinspb/yamir)** ([живое демо](https://sunriseinspb.github.io/yamir/) · [обзор](https://yaroslav-dolgov.ru/systems/yamir)) — локальный дашборд сна, среды (CO₂) и когнитивной реакции на Python/SQLite, построенный вокруг `HonestGap` (`missing != 0`).
 - **[Альма](https://yaroslav-dolgov.ru/systems/alma)** — персональная среда памяти, разделяющая датированное впечатление и подтверждённый факт (`EpistemicClaim`).
-- **[Манифест «До промпта: чья следующая реплика?»](MANIFESTO.ru.md)** · **[на сайте yaroslav-dolgov.ru](https://yaroslav-dolgov.ru/article/do-prompta-chya-sleduyushchaya-replika)**
+- **Цикл статей «До промпта» на `yaroslav-dolgov.ru`:**
+  1. [До промпта: чья следующая реплика в интеллектуальной среде?](https://yaroslav-dolgov.ru/article/do-prompta-chya-sleduyushchaya-replika) · [текст в репозитории](MANIFESTO.ru.md)
+  2. [Почему сильные модели делают удержание замысла труднее, а не проще](https://yaroslav-dolgov.ru/article/pochemu-silnye-modeli-uslozhnyayut-zamysel)
+  3. [Пустая клетка и чужой знаменатель: как проектировать честную память для ИИ-агентов](https://yaroslav-dolgov.ru/article/chestnaya-pamyat-dlya-ii-agentov)
+  4. [Спираль замысла: почему «Различение» начинается с неловкой паузы, а не с готового промпта](https://yaroslav-dolgov.ru/article/spiral-zamysla-i-razlichenie)
+  5. [Задачи понятны — а чьи они? Новая работа руководителя рядом с автономными агентами](https://yaroslav-dolgov.ru/article/zadachi-ponyatny-a-chi-oni)
 - **[Статья «Я ещё думаю, а ИИ уже согласен»](https://yaroslav-dolgov.ru/article/kak-rukovodit-ii-agentom)** — живой управленческий разбор того, откуда выросли эти примитивы.
 - **[Книга «Задачи понятны. Люди — нет.»](https://yaroslav-dolgov.ru/books/zpln)** — о том, как спешка исполнения и должность искажают мышление.
+
+## Цитирование
+
+Машиночитаемые метаданные лежат в [`CITATION.cff`](CITATION.cff) и [`.zenodo.json`](.zenodo.json). Для кода и стенда указывайте Software DOI (`https://doi.org/10.5281/zenodo.25569848`), для концептуальной записки и списка из 26 источников — Preprint DOI (`https://doi.org/10.5281/zenodo.25569862`).
 
 ## Границы и статус
 
