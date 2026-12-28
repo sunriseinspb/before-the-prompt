@@ -8,7 +8,15 @@ authors:
     orcid: "https://orcid.org/0009-0001-0040-9717"
     website: "https://yaroslav-dolgov.ru/"
 version: "0.1.0"
-date-released: "2026-12-20"
+date-released: "2026-12-23"
+doi: "10.5281/zenodo.25569848"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25569848"
+    description: "Zenodo software archive for before-the-prompt v0.1.0"
+  - type: doi
+    value: "10.5281/zenodo.25569862"
+    description: "Zenodo preprint: Before the Prompt position paper and extended bibliography"
 license:
   - MIT
   - CC-BY-4.0
